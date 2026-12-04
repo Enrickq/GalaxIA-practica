@@ -1,0 +1,13 @@
+{
+ "modelo": "8 · VGG16 + fine-tuning",
+ "arquitectura": "vgg16",
+ "clases": [
+  "De canto con bulbo",
+  "De canto sin bulbo",
+  "Elíptica en cigarro",
+  "Elíptica redonda",
+  "Espiral abierta",
+  "Espiral barrada",
+  "En fusión"
+ ]
+}

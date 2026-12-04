@@ -1,0 +1,14 @@
+# Entorno
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Descarga original de Galaxy10 (220 MB): se regenera con src/preparar_dataset.py
+data/_crudo/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

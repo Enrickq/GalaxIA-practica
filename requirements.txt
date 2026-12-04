@@ -1,0 +1,12 @@
+# En Google Colab ya viene todo instalado. En local, para usar la GPU instala antes
+# PyTorch con CUDA siguiendo https://pytorch.org/get-started/locally/
+torch>=2.2
+torchvision>=0.17
+numpy
+pandas
+matplotlib
+scikit-learn
+pillow
+jupyter
+# solo para regenerar el dataset con src/preparar_dataset.py
+pyarrow
