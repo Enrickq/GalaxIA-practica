@@ -2,6 +2,7 @@ torch
 torchvision
 h5py
 numpy
+pillow
 scikit-learn
 pandas
 matplotlib
