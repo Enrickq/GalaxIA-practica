@@ -5,8 +5,9 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Descarga original de Galaxy10 (220 MB): se regenera con src/preparar_dataset.py
-data/_crudo/
+# Galaxy10 DECaLS (2,7 GB): lo descarga la primera celda del cuaderno
+*.h5
+*.part
 
 # Sistema
 .DS_Store
