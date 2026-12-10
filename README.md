@@ -95,7 +95,7 @@ En el mejor modelo, hasta la época 12 las dos pérdidas bajan. Después el entr
 
 <p align="center"><img src="figuras/matriz_confusion.png" width="520" alt="Matriz de confusión del mejor modelo con el conjunto de prueba"></p>
 
-Acierta 1.668 de las 1.931 imágenes de prueba. Las galaxias de canto y las elípticas redondas son las más fáciles, con un 96 % y un 94 % de aciertos. Donde más falla es entre las espirales: confunde 88 veces las cerradas con las abiertas, y 37 barradas las toma por abiertas.
+Acierta 1.668 de las 1.931 imágenes de prueba. Las galaxias de canto y las elípticas redondas son las más fáciles, con un 96 % y un 94 % de aciertos. Donde más falla es entre las espirales: confunde 88 veces las cerradas con las abiertas, en un sentido o en otro, y 37 barradas las toma por abiertas.
 
 Los pesos están en `modelos/mejor_modelo.pth`. Para cargarlos hace falta la función `crear_vgg16` del cuaderno:
 
