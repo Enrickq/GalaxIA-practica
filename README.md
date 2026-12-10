@@ -8,32 +8,33 @@ Clasificador de galaxias con redes neuronales en PyTorch. Es nuestra práctica d
 
 ## Resultados
 
-Nuestras redes se entrenan 40 épocas, cambiando una sola cosa cada vez. Las de VGG16, 10 épocas en cada fase:
+Nuestras redes se entrenan 40 épocas, cambiando una sola cosa cada vez. VGG16 se entrena primero congelada y después con dos tipos de fine-tuning:
 
 | Modelo | Qué cambia | Parámetros que entrena | Mejor época | Validación |
 |---|---|---:|---:|---:|
-| 1 · Red de partida | 2 capas convolucionales, 16 filtros, 120 neuronas, ReLU y learning rate 0,001 | 997.934 | 38 | 79,9 % |
-| 2 · Learning rate 0,0001 | Learning rate 10 veces más pequeño | 997.934 | 38 | 68,4 % |
-| 3 · 32 filtros | El doble de filtros | 2.020.622 | 39 | 82,0 % |
-| 4 · 3 capas convolucionales | Una capa convolucional más | 557.678 | 39 | 82,5 % |
-| 5 · 256 neuronas | Más neuronas en la capa densa | 2.112.998 | 39 | 80,7 % |
-| 6 · Sigmoide | Sigmoide en lugar de ReLU | 997.934 | 37 | 74,1 % |
-| 7 · VGG16 congelada | Transfer learning: solo se entrena nuestra parte fully connected | 132.870 | 10 | 53,0 % |
-| 8 · VGG16 + fine-tuning | Último bloque descongelado, learning rate 0,00001 | 7.212.294 | 10 | 67,2 % |
-| 9 · VGG16 + fine-tuning de dos bloques | Dos últimos bloques descongelados, learning rate 0,0001 | 13.112.070 | 10 | **83,2 %** |
+| 1 · Red de partida | 2 capas convolucionales, 16 filtros, 120 neuronas, ReLU y learning rate 0,001 | 997.934 | 37 | 82,4 % |
+| 2 · Learning rate 0,0001 | Learning rate 10 veces más pequeño | 997.934 | 38 | 69,3 % |
+| 3 · 32 filtros | El doble de filtros | 2.020.622 | 40 | 83,0 % |
+| 4 · 3 capas convolucionales | Una capa convolucional más | 557.678 | 35 | 84,5 % |
+| 5 · 256 neuronas | Más neuronas en la capa densa | 2.112.998 | 39 | 82,6 % |
+| 6 · Sigmoide | Sigmoide en lugar de ReLU | 997.934 | 40 | 74,7 % |
+| 7 · VGG16 congelada | Transfer learning: solo se entrena nuestra parte fully connected (10 épocas) | 132.870 | 4 | 56,7 % |
+| 8 · VGG16 + fine-tuning | Último bloque descongelado, learning rate 0,00001 (10 épocas) | 7.212.294 | 10 | 73,0 % |
+| 9 · VGG16 + fine-tuning de dos bloques | Dos últimos bloques descongelados, learning rate 0,0001 (20 épocas) | 13.112.070 | 15 | **86,6 %** |
 
-El mejor es el modelo 9. En el conjunto de prueba, 1.931 imágenes que no se usan ni para entrenar ni para elegir, acierta el **82,3 %**. Al azar sería un 16,7 %.
+El mejor es el modelo 9. En el conjunto de prueba, 1.931 imágenes que no se usan ni para entrenar ni para elegir, acierta el **86,4 %**. Al azar sería un 16,7 %.
 
 <p align="center"><img src="figuras/validacion_todos.png" width="760" alt="Accuracy de validación de los nueve modelos por época"></p>
 
 Lo más importante que hemos sacado:
 
-1. El transfer learning da el mejor modelo, pero solo cuando dejamos que VGG16 se adapte a las galaxias. Congelada se queda en el 53 %, y con el fine-tuning de los apuntes, en el 67 %. Las fotos de ImageNet se parecen poco a una galaxia, y con 9.009 imágenes de entrenamiento una red propia ya aprende bien: en los apuntes se dice que el transfer learning se usa sobre todo cuando hay pocas imágenes.
-2. Entre nuestras redes, lo que más mejora es añadir una capa convolucional (82,5 %), y además con menos parámetros que la red de partida.
-3. El learning rate importa mucho: con 0,0001 la red aprende demasiado despacio para 40 épocas.
-4. ReLU funciona mejor que la sigmoide (79,9 % frente a 74,1 %), que aprende más despacio por el desvanecimiento del gradiente.
-5. Las gráficas dicen cuándo parar: la red de partida empieza a sobreajustar al final.
-6. Los fallos se concentran en las espirales, que se diferencian por detalles pequeños.
+1. El transfer learning da el mejor modelo, pero solo cuando dejamos que VGG16 se adapte a las galaxias. Congelada se queda en el 56,7 %, y con el fine-tuning de los apuntes, en el 73,0 %. Las fotos de ImageNet se parecen poco a una galaxia, y con 9.009 imágenes de entrenamiento una red propia ya aprende bien: en los apuntes se dice que el transfer learning se usa sobre todo cuando hay pocas imágenes.
+2. Entre nuestras redes, lo que más mejora es añadir una capa convolucional (84,5 %), y además con menos parámetros que la red de partida.
+3. Recortar el centro de la foto, donde está la galaxia, mejora todos los modelos: sin recorte, la red de partida se quedaba en el 79,9 %.
+4. El learning rate importa mucho: con 0,0001 la red aprende demasiado despacio para 40 épocas.
+5. ReLU funciona mejor que la sigmoide (82,4 % frente a 74,7 %), que aprende más despacio por el desvanecimiento del gradiente.
+6. Las gráficas dicen cuándo parar: el mejor modelo empieza a sobreajustar en las últimas épocas.
+7. Los fallos se concentran en las espirales, que se diferencian por detalles pequeños.
 
 ## Qué pide la práctica y dónde está
 
@@ -62,7 +63,7 @@ Usamos [Galaxy10 DECaLS](https://astronn.readthedocs.io/en/latest/galaxy10.html)
 
 Las repartimos al azar en un 70 % para entrenar, un 15 % para validación y un 15 % para prueba, con la misma proporción de cada clase en los tres conjuntos (`train_test_split` con `stratify`).
 
-Las imágenes se reducen una sola vez: a 64 × 64 píxeles para nuestras redes y a 128 × 128 para VGG16. En entrenamiento, además, se voltean y se giran al azar en cada época: una galaxia no tiene arriba ni abajo, así que son imágenes nuevas igual de válidas.
+Como la galaxia está en el centro de la foto, nos quedamos con los 180 × 180 píxeles centrales para que ocupe más imagen. Después se reducen una sola vez: a 64 × 64 para nuestras redes y a 128 × 128 para VGG16. En entrenamiento, además, se voltean y se giran al azar en cada época: una galaxia no tiene arriba ni abajo, así que son imágenes nuevas igual de válidas.
 
 ## Nuestras redes
 
@@ -75,7 +76,7 @@ Las imágenes se reducen una sola vez: a 64 × 64 píxeles para nuestras redes y
 
 Como en los apuntes (clase 9), cogemos la parte convolutiva de VGG16 (`features`), que ya aprendió a sacar bordes, texturas y formas con millones de fotos de ImageNet. Congelamos sus pesos con `requires_grad = False` y le ponemos nuestra propia parte fully connected: Global Average Pooling, una capa de 256 neuronas y la salida de 6. Solo se entrena esa parte final.
 
-Después viene el fine-tuning: descongelamos los últimos bloques convolucionales y seguimos entrenando con un learning rate pequeño, para que se adapten a las galaxias sin perder lo que ya sabían. Con el último bloque (`features[24:]`) y 0,00001, como en los apuntes, llega al 67 %. Con los dos últimos (`features[17:]`) y 0,0001 llega al 83,2 %, el mejor resultado. VGG16 usa las imágenes a 128 × 128, normalizadas con la media y la desviación de ImageNet.
+Después viene el fine-tuning: descongelamos los últimos bloques convolucionales y seguimos entrenando con un learning rate pequeño, para que se adapten a las galaxias sin perder lo que ya sabían. Con el último bloque (`features[24:]`), 0,00001 y 10 épocas, como en los apuntes, llega al 73,0 %. Con los dos últimos (`features[17:]`), 0,0001 y 20 épocas llega al 86,6 %, el mejor resultado. VGG16 usa las imágenes a 128 × 128, normalizadas con la media y la desviación de ImageNet.
 
 ## Cuándo parar de entrenar
 
@@ -84,17 +85,17 @@ En cada modelo miramos la pérdida y el accuracy de entrenamiento (azul) y de va
 - La pérdida tiene que ir bajando; cuando se aplana, la red ya no aprende más.
 - La validación suele quedarse un poco por debajo del entrenamiento.
 - Si el entrenamiento sigue mejorando pero la validación empeora, hay sobreajuste y la red pierde capacidad de generalización. Hay que cortar en la cima de la validación, que es la línea gris.
-- Si la validación va muy por encima del entrenamiento durante muchas épocas, la red todavía puede mejorar mucho. Pasa con el learning rate 0,0001 y con la sigmoide, los dos modelos que aprenden más despacio.
+- Si la validación va muy por encima del entrenamiento durante muchas épocas, la red todavía puede mejorar mucho. Pasa con la sigmoide, el modelo que aprende más despacio.
 
-<p align="center"><img src="figuras/curvas_modelo1.png" width="820" alt="Accuracy y pérdida de la red de partida"></p>
+<p align="center"><img src="figuras/curvas_modelo9.png" width="820" alt="Accuracy y pérdida del mejor modelo"></p>
 
-En la red de partida, desde la época 30 el entrenamiento sigue subiendo, pero la validación se aplana, y al final la pérdida de validación vuelve a subir (de 0,573 a 0,612). Es el comienzo del sobreajuste, y por eso nos quedamos con la época 38. En las primeras épocas pasa lo contrario, la validación va por encima del entrenamiento: el accuracy de entrenamiento se mide con imágenes giradas y volteadas, que son más difíciles, y como media de la época mientras los pesos todavía cambian.
+En el mejor modelo, hasta la época 12 las dos pérdidas bajan. Después el entrenamiento sigue mejorando hasta el 89,7 %, pero la validación se queda en torno al 86 % y su pérdida vuelve a subir (de 0,373 a 0,426). Es el comienzo del sobreajuste, y por eso nos quedamos con los pesos de la época 15. En las primeras épocas pasa lo contrario, la validación va por encima del entrenamiento: el accuracy de entrenamiento se mide con imágenes giradas y volteadas, que son más difíciles, y como media de la época mientras los pesos todavía cambian.
 
 ## El mejor modelo
 
 <p align="center"><img src="figuras/matriz_confusion.png" width="520" alt="Matriz de confusión del mejor modelo con el conjunto de prueba"></p>
 
-Acierta 1.590 de las 1.931 imágenes de prueba. Las elípticas redondas y las galaxias de canto son las más fáciles, con más del 93 % de aciertos. Donde más falla es entre las espirales: confunde 101 veces las cerradas con las abiertas, y muchas barradas las toma por abiertas.
+Acierta 1.668 de las 1.931 imágenes de prueba. Las galaxias de canto y las elípticas redondas son las más fáciles, con un 96 % y un 94 % de aciertos. Donde más falla es entre las espirales: confunde 88 veces las cerradas con las abiertas, y 37 barradas las toma por abiertas.
 
 Los pesos están en `modelos/mejor_modelo.pth`. Para cargarlos hace falta la función `crear_vgg16` del cuaderno:
 
@@ -113,13 +114,13 @@ $$\text{CE} = -\frac{1}{m}\sum_{i=1}^{m}\log \hat{y}_{i,c^*}$$
 - Castiga mucho los errores seguros: $-\log p$ crece sin límite cuando $p \to 0$, mientras que el error cuadrático tiene un tope.
 - Su gradiente respecto a los logits es $\hat{y} - y$, el error de la predicción, y no se desvanece. Con el error cuadrático pasa por la derivada de la softmax, que casi se anula cuando la red está muy segura aunque se equivoque.
 
-En el cuaderno la calculamos a mano con una imagen de prueba de cada clase y da lo mismo que `nn.CrossEntropyLoss` (0,2443 de media).
+En el cuaderno la calculamos a mano con una imagen de prueba de cada clase y da lo mismo que `nn.CrossEntropyLoss` (0,2492 de media).
 
 <p align="center"><img src="figuras/entropia_cruzada.png" width="620" alt="Entropía cruzada y error cuadrático según la probabilidad de la clase correcta"></p>
 
 ## Cómo ejecutarlo
 
-En Google Colab: se abre con el botón de arriba, se activa la GPU (Entorno de ejecución → Cambiar tipo de entorno de ejecución) y se ejecutan todas las celdas. La primera descarga los 2,7 GB de Galaxy10 en un par de minutos, y el cuaderno entero tarda unos 45 minutos en una GPU T4.
+En Google Colab: se abre con el botón de arriba, se activa la GPU (Entorno de ejecución → Cambiar tipo de entorno de ejecución) y se ejecutan todas las celdas. La primera descarga los 2,7 GB de Galaxy10 en un par de minutos, y el cuaderno entero tarda unos 50 minutos en una GPU T4.
 
 ## Estructura
 
