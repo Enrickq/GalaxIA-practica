@@ -50,7 +50,7 @@ Además, el cuaderno incluye transfer learning con VGG16 (sección 6), una matri
 
 ## Datos
 
-Usamos [Galaxy10 DECaLS](https://astronn.readthedocs.io/en/latest/galaxy10.html): 17.736 fotos de 256 × 256 píxeles del DESI Legacy Imaging Surveys, clasificadas en 10 clases por los voluntarios de [Galaxy Zoo](https://www.zooniverse.org/projects/zookeeper/galaxy-zoo). El cuaderno descarga el archivo oficial de [Zenodo](https://zenodo.org/records/10845026) (2,7 GB) y se queda con 6 clases:
+Usamos [Galaxy10 DECaLS](https://astronn.readthedocs.io/en/latest/galaxy10.html): 17.736 fotos de 256x256 píxeles del DESI Legacy Imaging Surveys, clasificadas en 10 clases por los voluntarios de [Galaxy Zoo](https://www.zooniverse.org/projects/zookeeper/galaxy-zoo). El cuaderno descarga el archivo oficial de [Zenodo](https://zenodo.org/records/10845026) (2,7 GB) y se queda con 6 clases:
 
 | Clase | Etiqueta en Galaxy10 | Imágenes |
 |---|---:|---:|
@@ -63,11 +63,11 @@ Usamos [Galaxy10 DECaLS](https://astronn.readthedocs.io/en/latest/galaxy10.html)
 
 Las repartimos al azar en un 70 % para entrenar, un 15 % para validación y un 15 % para prueba, con la misma proporción de cada clase en los tres conjuntos (`train_test_split` con `stratify`).
 
-Como la galaxia está en el centro de la foto, nos quedamos con los 180 × 180 píxeles centrales para que ocupe más imagen. Después se reducen una sola vez: a 64 × 64 para nuestras redes y a 128 × 128 para VGG16. En entrenamiento, además, se voltean y se giran al azar en cada época: una galaxia no tiene arriba ni abajo, así que son imágenes nuevas igual de válidas.
+Como la galaxia está en el centro de la foto, nos quedamos con los 180x180 píxeles centrales para que ocupe más imagen. Después se reducen una sola vez: a 64x64 para nuestras redes y a 128x128 para VGG16. En entrenamiento, además, se voltean y se giran al azar en cada época: una galaxia no tiene arriba ni abajo, así que son imágenes nuevas igual de válidas.
 
 ## Nuestras redes
 
-- Capas convolucionales de 5 × 5, cada una con su función de activación y un max pooling de 2 × 2 que deja la imagen a la mitad. Cada capa tiene el doble de filtros que la anterior.
+- Capas convolucionales de 5x5, cada una con su función de activación y un max pooling de 2x2 que deja la imagen a la mitad. Cada capa tiene el doble de filtros que la anterior.
 - Una capa densa y la de salida, con 6 números (logits). No lleva softmax porque `nn.CrossEntropyLoss` la aplica por dentro.
 - Adam, `nn.CrossEntropyLoss`, lotes de 64 y 40 épocas, con la misma semilla en todos los modelos.
 - En cada época se mide la validación. Los pesos de la mejor época se guardan con `copy.deepcopy(model.state_dict())` y son los que se usan al final.
@@ -76,7 +76,7 @@ Como la galaxia está en el centro de la foto, nos quedamos con los 180 × 180 p
 
 Como en los apuntes (clase 9), cogemos la parte convolutiva de VGG16 (`features`), que ya aprendió a sacar bordes, texturas y formas con millones de fotos de ImageNet. Congelamos sus pesos con `requires_grad = False` y le ponemos nuestra propia parte fully connected: Global Average Pooling, una capa de 256 neuronas y la salida de 6. Solo se entrena esa parte final.
 
-Después viene el fine-tuning: descongelamos los últimos bloques convolucionales y seguimos entrenando con un learning rate pequeño, para que se adapten a las galaxias sin perder lo que ya sabían. Con el último bloque (`features[24:]`), 0,00001 y 10 épocas, como en los apuntes, llega al 73,0 %. Con los dos últimos (`features[17:]`), 0,0001 y 20 épocas llega al 86,6 %, el mejor resultado. VGG16 usa las imágenes a 128 × 128, normalizadas con la media y la desviación de ImageNet.
+Después viene el fine-tuning: descongelamos los últimos bloques convolucionales y seguimos entrenando con un learning rate pequeño, para que se adapten a las galaxias sin perder lo que ya sabían. Con el último bloque (`features[24:]`), 0,00001 y 10 épocas, como en los apuntes, llega al 73,0 %. Con los dos últimos (`features[17:]`), 0,0001 y 20 épocas llega al 86,6 %, el mejor resultado. VGG16 usa las imágenes a 128x128, normalizadas con la media y la desviación de ImageNet.
 
 ## Cuándo parar de entrenar
 
@@ -120,7 +120,7 @@ En el cuaderno la calculamos a mano con una imagen de prueba de cada clase y da 
 
 ## Cómo ejecutarlo
 
-En Google Colab: se abre con el botón de arriba, se activa la GPU (Entorno de ejecución → Cambiar tipo de entorno de ejecución) y se ejecutan todas las celdas. La primera descarga los 2,7 GB de Galaxy10 en un par de minutos, y el cuaderno entero tarda unos 50 minutos en una GPU T4.
+En Google Colab: se abre con el botón de arriba, se activa la GPU (Entorno de ejecución > Cambiar tipo de entorno de ejecución) y se ejecutan todas las celdas. La primera descarga los 2,7 GB de Galaxy10 en un par de minutos, y el cuaderno entero tarda unos 50 minutos en una GPU T4.
 
 ## Estructura
 
